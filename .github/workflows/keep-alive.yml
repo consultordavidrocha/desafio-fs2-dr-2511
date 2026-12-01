@@ -9,10 +9,15 @@
 # Usa GET /live, que NÃO consulta o banco: o Neon continua desligando quando
 # ocioso (scale-to-zero) e o ping não consome a cota gratuita de processamento dele.
 #
-# Limitações do agendamento do GitHub: pode atrasar alguns minutos em horário de pico
-# (por isso a cada 10 min, com folga até os 15 do Render) e é pausado após 60 dias sem
-# commits no repositório. Os minutos 7, 17, 27… evitam a virada de hora e os minutos
-# "redondos", em que o agendador do GitHub fica sobrecarregado e chega a descartar execuções.
+# Este workflow é a TERCEIRA camada, de melhor esforço. Quem mantém a API acordada são
+# dois pingers externos e independentes (cron-job.org a cada 10 min e UptimeRobot a cada
+# 5 min), configurados nos painéis deles, fora do repositório: se um for barrado, o outro
+# segura. O agendador do GitHub não serve como reserva: na prática rodou só de ~8 em ~8 h
+# (descartou quase todas as execuções), e o repositório é pausado após 60 dias sem commits.
+# Ver o incidente de 30/11/2026 no README (seção "Primeiro acesso lento").
+#
+# Os minutos 7, 17, 27… evitam a virada de hora e os minutos "redondos", em que o
+# agendador do GitHub fica mais sobrecarregado e descarta mais execuções.
 name: Keep-alive da API
 
 on:

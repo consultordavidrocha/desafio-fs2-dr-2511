@@ -217,15 +217,23 @@ eventos do Neon (`suspend_compute` / `start_compute`) num acesso real. Duas miti
 
 | Mitigação | Como |
 |---|---|
-| **Keep-alive** | Um pinger externo (**cron-job.org**, cron `*/10 * * * *`) chama `GET /live` a cada 10 min, **24 h por dia**. Um serviço ligado o mês inteiro gasta 720–744 h, dentro das 750 h gratuitas do Render por workspace. O GitHub Actions ([`.github/workflows/keep-alive.yml`](.github/workflows/keep-alive.yml)) faz o mesmo como reserva. O `/live` **não consulta o banco**: o Neon continua desligando quando ocioso e não gasta a cota de processamento |
+| **Keep-alive** | Dois pingers externos e independentes chamam `GET /live` **24 h por dia**: **cron-job.org** (a cada 10 min) e **UptimeRobot** (a cada 5 min). Se um for barrado, o outro mantém a API acordada. Um serviço ligado o mês inteiro gasta 720–744 h, dentro das 750 h gratuitas do Render por workspace. O GitHub Actions ([`.github/workflows/keep-alive.yml`](.github/workflows/keep-alive.yml)) faz o mesmo como terceira camada, de melhor esforço. O `/live` **não consulta o banco**: o Neon continua desligando quando ocioso e não gasta a cota de processamento |
 | **Aviso na tela** | Se a API demorar mais de 5 s (login, cadastro, lista ou processo), aparece "Estamos ligando o servidor — … pode levar até 1 minuto", em vez de a tela parecer travada |
 
-Por que um pinger externo: o agendamento do GitHub é "melhor esforço". Pode atrasar ou pular
-execuções, e no dia em que foi criado passou mais de 1 h sem rodar. Por isso ficou só como reserva,
-nos minutos 7, 17, 27…, longe da virada de hora. Ele também é pausado após 60 dias sem commits. O
-cron-job.org fica fora do repositório (configurado no painel dele). Em produção paga, nada disso
-seria preciso, porque o plano pago do Render não dorme. Se o ping falhar, o primeiro acesso volta a
-levar ~50 s, com o aviso na tela.
+Por que pingers externos: o agendamento do GitHub é "melhor esforço". No dia em que foi criado,
+passou mais de 1 h sem rodar e, medido depois, executava só de ~8 em ~8 h. Ele também é pausado após
+60 dias sem commits. Os pingers ficam fora do repositório (configurados nos painéis deles). Em
+produção paga, nada disso seria preciso, porque o plano pago do Render não dorme. Se todos os pings
+falharem, o primeiro acesso volta a levar ~50 s, com o aviso na tela.
+
+**Incidente de 30/11/2026 (depois da entrega).** Das 18:20 às 22:30 (horário de Brasília), o
+cron-job.org passou a receber `403` e respostas grandes demais em `/live` e desativou o cron job
+após 25 falhas. A API estava saudável: ela não gera 403 nessa rota (o `/live` é público e devolve
+15 bytes), e o GitHub Actions recebeu 200 na mesma janela, mas em 42 s, uma partida a frio que mostra
+que os pings não chegavam. Causa mais provável: a borda (Cloudflare, na frente do Render) barrou os
+IPs do cron-job.org. Lição: a "reserva" do GitHub quase não rodava, então havia um ponto único de
+falha. Correção: o cron job foi reativado e entrou um segundo pinger num provedor independente
+(UptimeRobot).
 
 ### Segurança
 

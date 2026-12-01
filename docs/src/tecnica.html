@@ -323,12 +323,14 @@ npm run start:dev</pre>
     após ~15 min sem uso (primeiro acesso em ~50 s) e o banco suspende o processamento quando
     ocioso (religa na primeira consulta). Migrations foram validadas antes num branch temporário
     do Neon; a cada deploy, o container aplica migrations pendentes e roda o seed idempotente.</p>
-  <p><strong>Keep-alive:</strong> um pinger externo (cron-job.org) chama <code>GET /live</code> a cada
-    10 minutos, 24 h por dia (720–744 h por mês, dentro das 750 h gratuitas do Render), mantendo a
-    API acordada sem consultar o banco — o Neon continua suspendendo quando ocioso. Um agendamento no GitHub Actions
-    (<code>.github/workflows/keep-alive.yml</code>) faz o mesmo como reserva; sozinho ele não bastou,
-    porque o agendador do GitHub é "melhor esforço" e chegou a ficar mais de 1 h sem rodar. Se a API
-    demorar mais de 5 s, o front avisa que o servidor está ligando.</p>
+  <p><strong>Keep-alive:</strong> dois pingers externos e independentes (cron-job.org a cada 10 min e
+    UptimeRobot a cada 5 min) chamam <code>GET /live</code> 24 h por dia (720–744 h por mês, dentro
+    das 750 h gratuitas do Render), mantendo a API acordada sem consultar o banco — o Neon continua
+    suspendendo quando ocioso. Se um deles for barrado, o outro segura: em 30/11/2026 a borda do
+    Render barrou o cron-job.org por 4 h. Um agendamento no GitHub Actions
+    (<code>.github/workflows/keep-alive.yml</code>) faz o mesmo como terceira camada, de melhor
+    esforço: na prática o agendador do GitHub rodou só de ~8 em ~8 h. Se a API demorar mais de 5 s,
+    o front avisa que o servidor está ligando.</p>
 </section>
 
 <section class="chapter">

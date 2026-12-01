@@ -35,7 +35,7 @@ Marque cada item. Se algo falhar, anote o passo, o que esperava e o que acontece
 ## 3. Comunicações (`/comunicacoes`)
 - [ ] Sem estar logado, abrir `/comunicacoes` leva ao login; depois de entrar, volta para a página pedida.
 - [ ] Primeira carga mostra o skeleton (blocos cinza) e depois a lista, da mais recente para a mais antiga.
-- [ ] **Servidor dormindo** (pause o cron-job.org e o workflow de keep-alive e espere 15 min sem uso; depois reative os dois): passados ~5 s aparece "Estamos ligando o servidor…"; o aviso some quando os dados chegam. Com o servidor acordado, o aviso não aparece.
+- [ ] **Servidor dormindo** (pause o cron-job.org, o UptimeRobot e o workflow de keep-alive e espere 15 min sem uso; depois reative os três): passados ~5 s aparece "Estamos ligando o servidor…"; o aviso some quando os dados chegam. Com o servidor acordado, o aviso não aparece.
 - [ ] Cada card mostra processo e classe, data, tribunal, tipo, destinatários e conteúdo truncado em 3 linhas.
 - [ ] **Selo no card:** buscar `2622250-13.2024.8.19.0546` → os 3 cards têm "Transitou em julgado" ao lado de "Resumir", embora só um texto mencione o trânsito; cards de processos que não transitaram ficam sem selo.
 - [ ] "Ler mais" mostra o texto completo; "Ler menos" recolhe.
